@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuestas Administrativas</title>
+<link rel="stylesheet" href="../public/css/stylesadm.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background-color: #0b0b0b;
+        color: #f8f9fa;
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Header y Footer */
+    #headerContainer, #footerContainer {
+        position: fixed;
+        width: 100%;
+        z-index: 1000;
+    }
+
+    #headerContainer { 
+        top: 0; 
+    }
+
+    #footerContainer { 
+        bottom: 0; 
+        background-color: #121212; 
+        padding: 10px 0; 
+        text-align: center; 
+    }
+
+    /* SEPARACIÓN DEL CONTENIDO */
+    .main-content {
+        padding-top: 100px;
+        padding-bottom: 140px;
+        width: 90%;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Tarjetas */
+    .card-custom {
+        background: #1b1b1b;
+        border: 2px solid #292929;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 22px;
+        box-shadow: 0px 0px 12px #000;
+    }
+
+    .estado-activa {
+        color: #00e676;
+        font-weight: bold;
+    }
+    .estado-inactiva {
+        color: #ff5252;
+        font-weight: bold;
+    }
+
+    h2 { 
+        color: #ffc107; 
+        text-align: center; 
+        margin-bottom: 30px;
+    }
+
+    /* BOTÓN FIJO */
+    #btnAgregar {
+        position: fixed;
+        bottom: 80px; 
+        right: 20px;
+        z-index: 2000;
+        font-size: 18px;
+    }
+
+    /* Modal oscuro */
+    .modal-content {
+        background-color: #1b1b1b;
+        border: 2px solid #333;
+        color: #fff;
+    }
+    .modal-header {
+        border-bottom: 1px solid #333;
+    }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="headerContainer"></div>
+
+<!-- CONTENIDO SEPARADO -->
+<div class="main-content">
+
+    <h2>Encuestas</h2>
+    <div id="encuestasContainer"></div>
+
+</div>
+
+<!-- BOTÓN FIJO PARA AGREGAR -->
+<button id="btnAgregar" class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#modalAgregar">
+    ➕ Nueva Encuesta
+</button>
+
+<!-- Footer -->
+<div id="footerContainer"></div>
+
+<!-- MODAL PARA CREAR ENCUESTA -->
+<div class="modal fade" id="modalAgregar" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Crear nueva encuesta</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <label class="form-label">Pregunta</label>
+        <input type="text" id="txtPregunta" class="form-control" placeholder="Ejemplo: ¿Te gustó el servicio?">
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-success" onclick="crearEncuesta()">Crear</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="../public/js/config.js"></script>
+<script>
+
+    // Cargar header
+    fetch('../fragments/headeradm.html')
+        .then(r => r.text())
+        .then(html => { document.getElementById('headerContainer').innerHTML = html; });
+
+    // Cargar footer
+    fetch('../fragments/footeradm.html')
+        .then(r => r.text())
+        .then(html => { document.getElementById('footerContainer').innerHTML = html; });
+
+
+
+    /* ==========================
+       Cargar TODAS LAS ENCUESTAS
+       ========================== */
+    async function cargarEncuestas() {
+        try {
+            const res = await fetch(`${API_BASE}/api/Encuesta/resultados`); 
+            const encuestas = await res.json();
+
+            const cont = document.getElementById("encuestasContainer");
+            cont.innerHTML = "";
+
+            encuestas.forEach(e => {
+
+                const estado = e.estado === "activa"
+                    ? `<span class="estado-activa">Activa</span>`
+                    : `<span class="estado-inactiva">Inactiva</span>`;
+
+                const boton = e.estado === "activa"
+                    ? `<button class="btn btn-warning" onclick="cambiarEstado(${e.idEncuesta}, 'inactiva')">Desactivar</button>`
+                    : `<button class="btn btn-success" onclick="cambiarEstado(${e.idEncuesta}, 'activa')">Activar</button>`;
+
+                const div = document.createElement("div");
+                div.className = "card-custom";
+
+                div.innerHTML = `
+                    <h4>${e.pregunta}</h4>
+                    <p><strong>Fecha de creación:</strong> ${new Date(e.fechaCreacion).toLocaleString()}</p>
+                    <p><strong>Estado:</strong> ${estado}</p>
+
+                    <hr>
+
+                    <p><strong>Resultados:</strong></p>
+                    <p>Mal: ${e.votosMal} | Regular: ${e.votosRegular} | Bien: ${e.votosBien}</p>
+                    <p><strong>Total votos:</strong> ${e.totalVotos}</p>
+
+                    <hr>
+
+                    ${boton}
+                `;
+
+                cont.appendChild(div);
+            });
+
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+
+    /* ==========================
+       Cambiar estado
+       ========================== */
+    async function cambiarEstado(idEncuesta, nuevoEstado) {
+        try {
+            const res = await fetch(`${API_BASE}/api/Encuesta/cambiar-estado`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idEncuesta, nuevoEstado })
+            });
+
+            if (!res.ok) return alert("solo pueden existir 3 encuestas activas");
+
+            cargarEncuestas();
+
+        } catch (error) {
+            alert("Error al conectar con la API");
+        }
+    }
+
+
+    /* ==========================
+       Crear encuesta (Modal)
+       ========================== */
+    async function crearEncuesta() {
+        let pregunta = document.getElementById("txtPregunta").value.trim();
+
+        if (pregunta.length === 0)
+            return alert("La pregunta no puede estar vacía");
+
+        if (!pregunta.startsWith("¿") || !pregunta.endsWith("?"))
+            return alert("La pregunta debe comenzar con '¿' y terminar con '?'");
+
+        try {
+            const res = await fetch(`${API_BASE}/api/Encuesta/crear`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ pregunta })
+            });
+
+            if (!res.ok) {
+                alert("Error al crear la encuesta");
+                return;
+            }
+
+            document.getElementById("txtPregunta").value = "";
+            bootstrap.Modal.getInstance(document.getElementById('modalAgregar')).hide();
+
+            cargarEncuestas();
+            alert("Encuesta creada con éxito");
+
+        } catch (err) {
+            alert("Error al conectar con la API");
+        }
+    }
+
+
+    window.addEventListener('DOMContentLoaded', () => {
+        cargarEncuestas();
+    });
+
+    const sesion = localStorage.getItem('dtSession');
+    if (!sesion) {
+        window.location.href = '../private/admin.html';
+    }
+
+</script>
+
+</body>
+</html>

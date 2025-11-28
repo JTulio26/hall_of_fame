@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editar Exhibición</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../public/css/stylesadm.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background-color: #121212;
+    color: #fff;
+    font-family: Arial, sans-serif;
+  }
+
+    /* HEADER FIJO */
+  #headerContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 9999;
+  }
+
+  main.container {
+    margin-top: 70px;
+    margin-bottom: 120px;
+    background: linear-gradient(145deg, #0b0b0b, #1e3a8a);
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  }
+
+  h2 {
+    color: #ffc107;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+
+  label {
+    font-weight: bold;
+    color: #ffc107;
+  }
+
+  input, textarea, select {
+    background-color: #0b0b0b;
+    border: 1px solid #ffc107;
+    color: #fff;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: #1e3a8a;
+    box-shadow: 0 0 8px #1e3a8a;
+    background-color: #101010;
+    color: #fff;
+  }
+
+  button[type="submit"], .btn-back {
+    background-color: #ffc107;
+    color: #0b0b0b;
+    border: none;
+    font-weight: bold;
+    border-radius: 30px;
+    padding: 12px 30px;
+    display: block;
+    margin: 20px auto 0;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    transition: transform 0.2s, box-shadow 0.3s;
+  }
+
+  button[type="submit"]:hover, .btn-back:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+  }
+
+  .archivo-preview {
+    margin: 10px 0;
+    max-width: 100%;
+    border-radius: 10px;
+    border: 2px solid #ffc107;
+  }
+
+  #mensaje {
+    text-align: center;
+    margin-top: 50px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="headerContainer"></div>
+
+<main class="container">
+  <h2>✏️ Editar Exhibición</h2>
+
+  <form id="formEditar" class="row g-3" enctype="multipart/form-data">
+    <div id="exhibicionData">
+      <p>Cargando información...</p>
+    </div>
+
+    <div class="col-12">
+      <button type="submit">💾 Guardar Cambios</button>
+    </div>
+  </form>
+
+  <button class="btn-back" onclick="window.location.href='../private/timeline.html'">⬅ Volver</button>
+
+  <div id="mensaje"></div>
+</main>
+
+<!-- Footer -->
+<div id="footerContainer"></div>
+
+<script src="../public/js/config.js"></script>
+<script>
+  // Cargar Header
+  fetch('../fragments/headeradm.html')
+    .then(res => res.text())
+    .then(html => {
+      document.getElementById('headerContainer').innerHTML = html;
+      const script = document.createElement('script');
+      script.src = '../public/js/mainadm.js';
+      document.body.appendChild(script);
+    });
+
+  // Cargar Footer
+  fetch('../fragments/footeradm.html')
+    .then(res => res.text())
+    .then(html => document.getElementById('footerContainer').innerHTML = html);
+
+  // Cargar datos dinámicos
+  let itemActual = null;
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const idTimeline = localStorage.getItem('idTimelineSeleccionado');
+    const sesion = localStorage.getItem('dtSession');
+
+    if (!idTimeline || !sesion) {
+      document.getElementById('exhibicionData').innerHTML = '<p class="text-danger">⚠️ No se encontró sesión o ID de la exhibición.</p>';
+      return;
+    }
+
+    const parsed = JSON.parse(sesion);
+    const idDt = parsed.id_dt;
+    const baseURL = API_BASE;
+
+    try {
+      const response = await fetch(`${API_BASE}/api/Exhibicion/detalle/${idTimeline}`);
+      if (!response.ok) throw new Error(`Error al obtener datos (${response.status})`);
+      const item = await response.json();
+      itemActual = item;
+
+      document.getElementById('exhibicionData').innerHTML = `
+        <input type="hidden" id="idTimeline" value="${item.idTimeline}">
+        <input type="hidden" id="idDt" value="${idDt}">
+
+        <div class="col-md-6">
+          <label>📅 Fecha:</label>
+          <input type="date" class="form-control" id="fechaTimeline" value="${item.fechaTimeline.split('T')[0]}">
+        </div>
+
+        <div class="col-md-6">
+          <label>Título (Español):</label>
+          <input type="text" class="form-control" id="tituEsTimeline" value="${item.tituEsTimeline || ''}">
+        </div>
+
+        <div class="col-md-6">
+          <label>Título (Inglés):</label>
+          <input type="text" class="form-control" id="tituEnTimeline" value="${item.tituEnTimeline || ''}">
+        </div>
+
+        <div class="col-12">
+          <label>Texto (Español):</label>
+          <textarea class="form-control" id="textEsTimeline" rows="3">${item.textEsTimeline || ''}</textarea>
+        </div>
+
+        <div class="col-12">
+          <label>Texto (Inglés):</label>
+          <textarea class="form-control" id="textEnTimeline" rows="3">${item.textEnTimeline || ''}</textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label>Audio Español actual:</label>
+          ${item.audiEsTimeline ? `<audio class="archivo-preview" controls src="${baseURL}${item.audiEsTimeline}"></audio>` : '<p>No disponible</p>'}
+          <input type="file" class="form-control" id="audiEsTimeline" accept="audio/*">
+        </div>
+
+        <div class="col-md-6">
+          <label>Audio Inglés actual:</label>
+          ${item.audiEnTimeline ? `<audio class="archivo-preview" controls src="${baseURL}${item.audiEnTimeline}"></audio>` : '<p>No disponible</p>'}
+          <input type="file" class="form-control" id="audiEnTimeline" accept="audio/*">
+        </div>
+
+        <div class="col-md-6">
+          <label>Imagen actual:</label>
+          ${item.imagTimeline ? `<img class="archivo-preview" src="${baseURL}${item.imagTimeline}" alt="Imagen exhibición">` : '<p>No disponible</p>'}
+          <input type="file" class="form-control" id="imagTimeline" accept="image/*">
+        </div>
+
+        <div class="col-md-6">
+          <label>Video del QR actual:</label>
+          ${item.vidQr ? `<video class="archivo-preview" controls src="${baseURL}${item.vidQr}"></video>` : '<p>No disponible</p>'}
+          <input type="file" class="form-control" id="vidQr" accept="video/*">
+        </div>
+
+        <div class="col-12">
+          <label>QR asociado (ID ${item.idQr || 'N/A'}):</label>
+          ${item.imgQr ? `<img class="archivo-preview" src="${baseURL}${item.imgQr}" alt="QR asociado">` : '<p>No disponible</p>'}
+        </div>
+      `;
+    } catch (err) {
+      console.error(err);
+      document.getElementById('exhibicionData').innerHTML = `<p class="text-danger">❌ Error: ${err.message}</p>`;
+    }
+  });
+
+  // Guardar cambios
+  document.getElementById('formEditar').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!itemActual) return alert("❌ No hay datos cargados");
+
+    const idTimeline = document.getElementById('idTimeline').value;
+    const idDt = document.getElementById('idDt').value;
+    const formData = new FormData();
+    formData.append("IdTimeline", idTimeline);
+    formData.append("FechaTimeline", document.getElementById('fechaTimeline').value);
+    formData.append("TituEsTimeline", document.getElementById('tituEsTimeline').value);
+    formData.append("TituEnTimeline", document.getElementById('tituEnTimeline').value);
+    formData.append("TextEsTimeline", document.getElementById('textEsTimeline').value);
+    formData.append("TextEnTimeline", document.getElementById('textEnTimeline').value);
+    formData.append("IdDt", idDt);
+
+    const audioEs = document.getElementById('audiEsTimeline').files[0];
+    const audioEn = document.getElementById('audiEnTimeline').files[0];
+    const imagen = document.getElementById('imagTimeline').files[0];
+    const video = document.getElementById('vidQr').files[0];
+
+    if (audioEs) formData.append("AudiEsTimeline", audioEs); else formData.append("AudiEsTimeline", itemActual.audiEsTimeline || "");
+    if (audioEn) formData.append("AudiEnTimeline", audioEn); else formData.append("AudiEnTimeline", itemActual.audiEnTimeline || "");
+    if (imagen) formData.append("ImagTimeline", imagen); else formData.append("ImagTimeline", itemActual.imagTimeline || "");
+    if (video) formData.append("VidQr", video); else formData.append("VidQr", itemActual.vidQr || "");
+
+    try {
+      const response = await fetch(`${API_BASE}/api/Exhibicion/modificar`, {
+        method: "PUT",
+        body: formData
+      });
+
+      if (response.ok) {
+    document.getElementById("mensaje").innerHTML =
+      `<p style="color:green;">✅ Exhibición actualizada correctamente</p>`;
+
+    // 🔥 REDIRECCIÓN AUTOMÁTICA DESPUÉS DE GUARDAR
+    setTimeout(() => {
+        window.location.href = "../private/timeline.html";
+    }, 1200); // espera 1.2s para mostrar el mensaje
+    }  else {
+        const errorText = await response.text();
+        document.getElementById("mensaje").innerHTML = `<p style="color:red;">❌ Error: ${errorText}</p>`;
+      }
+    } catch (err) {
+      console.error(err);
+      document.getElementById("mensaje").innerHTML = `<p style="color:red;">❌ Error de conexión: ${err.message}</p>`;
+    }
+  });
+
+  const sesion = localStorage.getItem('dtSession');
+    if (!sesion) {
+        window.location.href = '../private/admin.html';
+    }
+</script>
+
+</body>
+</html>

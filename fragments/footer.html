@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Footer Menú</title>
+    <link rel="stylesheet" href="../public/css/styles.css">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #06141b;
+        }
+
+        /* Footer principal */
+        .footer {
+            background-color: #ccd0cf;
+            width: 100%;
+            height: 80px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            overflow: visible;
+        }
+
+        /* Contenedor principal de los botones y balón */
+        .footer .menu-buttons {
+            position: absolute;
+            width: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Lado izquierdo */
+        .left-buttons {
+            display: flex;
+            gap: 50px;
+            position: absolute;
+            left: 60px;
+        }
+
+        /* Lado derecho */
+        .right-buttons {
+            display: flex;
+            gap: 50px;
+            position: absolute;
+            right: 60px;
+        }
+
+        /* Estilo de los botones */
+        .footer .menu-buttons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #1e90ff, #63b3ff);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            text-decoration: none;
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4), 0 0 10px rgba(255,255,255,0.1);
+            transition: transform 0.2s, box-shadow 0.3s;
+            z-index: 2;
+        }
+
+        /* Hover efectos */
+        .footer .menu-buttons a:hover {
+            transform: scale(1.15);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5), 0 0 15px rgba(255,255,255,0.2);
+        }
+
+        .footer .menu-buttons img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+        }
+
+        /* Balón centrado, partido a la mitad y sobresaliendo */
+        .footer .ball {
+            position: absolute;
+            bottom: -100px;
+            left: 50%;
+transform: translateX(-50%);
+            height: 200px;
+            width: 200px;
+            object-fit: cover;
+            clip-path: inset(0 0 50% 0);
+            z-index: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .left-buttons {
+                left: 40px;
+                gap: 35px;
+            }
+            .right-buttons {
+                right: 40px;
+                gap: 35px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .footer {
+                height: 60px;
+            }
+
+            .footer .ball {
+                height: 150px;
+                width: 150px;
+                bottom: -75px;
+            }
+
+            .footer .menu-buttons a {
+                width: 40px;
+                height: 40px;
+            }
+
+            .footer .menu-buttons img {
+                width: 24px;
+                height: 24px;
+            }
+
+            .left-buttons, .right-buttons {
+                gap: 25px;
+            }
+
+            .left-buttons {
+                left: 15px;
+            }
+
+            .right-buttons {
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <footer class="footer">
+        <!-- Balón centrado -->
+        <a href="../views/timeline.html" title="Timeline">
+            <img src="../public/img/ball.png" alt="Balón" class="ball">
+        </a>
+
+        <!-- Botones del menú a los lados del balón -->
+        <div class="menu-buttons">
+            <!-- Lado izquierdo -->
+            <div class="left-buttons">
+                <a href="qr_vid.html" title="Escáner QR">
+                    <img src="../public/img/qr_icon.png" alt="QR">
+                </a>
+                <a href="notificaciones.html" title="Notificaciones">
+                    <img src="../public/img/notifications_icon.png" alt="Notificaciones">
+                </a>
+            </div>
+
+            <!-- Lado derecho -->
+            <div class="right-buttons">
+                <a href="comentario.html" title="Comentarios">
+                    <img src="../public/img/comments_icon.png" alt="Comentarios">
+                </a>
+                <a href="encuestas.html" title="Encuestas">
+                    <img src="../public/img/surveys_icon.png" alt="Encuestas">
+                </a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

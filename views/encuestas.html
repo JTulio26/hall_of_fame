@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuestas Activas</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="../public/css/styles.css" rel="stylesheet">
+<style>
+    body {
+        background-color: #0b0b0b;
+        margin: 0;
+        font-family: Arial, sans-serif;
+        color: #000000; /* CAMBIO A BLANCO */
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    main {
+        flex: 1;
+        padding: 20px;
+        margin-bottom: 120px;
+        overflow-y: auto;
+    }
+
+    .encuesta-card {
+        background-color: #1a1a1a;
+        border: 1px solid #444;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        transition: transform 0.2s;
+    }
+    .encuesta-card:hover {
+        transform: scale(1.02);
+    }
+
+    .encuesta-title {
+        font-weight: bold;
+        color: #ffc107;
+        font-size: 1.2rem;
+    }
+
+    .encuesta-date {
+        font-size: 0.9rem;
+        color: #aaa;
+        margin-bottom: 10px;
+    }
+
+    .encuesta-question {
+        font-size: 1rem;
+        margin-bottom: 15px;
+        color: #fff;
+    }
+
+    .respuesta-btn {
+        font-size: 1.5rem;
+        padding: 10px 15px;
+        border-radius: 50%;
+        border: 1px solid #444;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    .respuesta-btn:hover {
+        transform: scale(1.3);
+    }
+    .respuesta-btn.seleccionada {
+        box-shadow: 0 0 10px #ffc107;
+    }
+    .respuesta-mal { background-color: #ff4c4c; color: #fff; }
+    .respuesta-regular { background-color: #ffc107; color: #000; }
+    .respuesta-bien { background-color: #28a745; color: #fff; }
+
+    .respuesta-msg {
+        margin-top: 10px;
+        font-size: 0.9rem;
+        text-align: center;
+        color: #28a745;
+    }
+
+    #btnEnviarRespuestas {
+        position: fixed;
+        bottom: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1001;
+        background-color: #ffc107;
+        color: #000;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 50px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+        transition: background-color 0.2s;
+    }
+    #btnEnviarRespuestas:hover {
+        background-color: #e0a800;
+    }
+
+    footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background-color: #121212;
+        padding: 10px 0;
+        text-align: center;
+        z-index: 1000;
+    }
+</style>
+</head>
+<body>
+
+<main class="container">
+<h1 class="mb-4 text-center" style="color:white; background-color:#1a1a1a; padding:15px; border-radius:10px;">
+    Encuestas
+</h1>
+
+    <div id="encuestasContainer" class="row g-4">
+        <p class="text-center text-secondary">Cargando encuestas...</p>
+    </div>
+</main>
+
+<button id="btnEnviarRespuestas">Enviar respuestas</button>
+<footer id="footerContainer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/config.js"></script>
+<script src="../public/js/main.js"></script>
+<script>
+
+fetch('../fragments/footer.html')
+    .then(res => res.text())
+    .then(data => document.getElementById('footerContainer').innerHTML = data)
+    .catch(err => console.error('Error al cargar footer:', err));
+
+let respuestasSeleccionadas = {};
+
+async function cargarEncuestas() {
+    try {
+        const response = await fetch(`${API_BASE}/api/Encuesta/activas`);
+        if (!response.ok) throw new Error('Error al obtener las encuestas');
+
+        const encuestas = await response.json();
+        const container = document.getElementById('encuestasContainer');
+        container.innerHTML = '';
+
+        if (encuestas.length === 0) {
+            container.innerHTML = '<p class="text-center text-muted">No hay encuestas activas en este momento.</p>';
+            return;
+        }
+
+        encuestas.forEach((encuesta, index) => {
+            const numPregunta = index + 1;
+            const card = document.createElement('div');
+            card.className = 'col-md-6 col-lg-4';
+            card.innerHTML = `
+                <div class="encuesta-card">
+                    <div class="encuesta-title">Pregunta ${numPregunta}</div>
+                    <div class="encuesta-question">${encuesta.pregunta}</div>
+                    <div class="d-flex justify-content-around">
+                        <button class="respuesta-btn respuesta-mal" data-id="${encuesta.idEncuesta}" data-respuesta="mal" title="Mal">😞</button>
+                        <button class="respuesta-btn respuesta-regular" data-id="${encuesta.idEncuesta}" data-respuesta="regular" title="Regular">😐</button>
+                        <button class="respuesta-btn respuesta-bien" data-id="${encuesta.idEncuesta}" data-respuesta="bien" title="Bien">😊</button>
+                    </div>
+                    <div class="respuesta-msg" id="msg-${encuesta.idEncuesta}"></div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        document.querySelectorAll('.respuesta-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                const id = e.currentTarget.dataset.id;
+                const respuesta = e.currentTarget.dataset.respuesta;
+
+                respuestasSeleccionadas[id] = respuesta;
+
+                const botones = e.currentTarget.parentElement.querySelectorAll('.respuesta-btn');
+                botones.forEach(b => b.classList.remove('seleccionada'));
+                e.currentTarget.classList.add('seleccionada');
+
+                document.getElementById(`msg-${id}`).textContent = `Seleccionaste: ${respuesta}`;
+            });
+        });
+
+    } catch (error) {
+        console.error(error);
+        document.getElementById('encuestasContainer').innerHTML =
+            '<p class="text-center text-danger">Error al cargar las encuestas.</p>';
+    }
+}
+
+async function enviarRespuestas() {
+
+    const idsEncuestas = Object.keys(respuestasSeleccionadas);
+    if (idsEncuestas.length === 0) {
+        alert("Responde todas las encuestas antes de enviar.");
+        return;
+    }
+
+    const totalEncuestas = document.querySelectorAll('.encuesta-card').length;
+    if (idsEncuestas.length < totalEncuestas) {
+        alert("Responde todas las encuestas antes de enviar.");
+        return;
+    }
+
+    for (const id of idsEncuestas) {
+        const payload = {
+            idEncuesta: parseInt(id),
+            respuesta: respuestasSeleccionadas[id]
+        };
+        try {
+            const response = await fetch(`${API_BASE}/api/Encuesta/contestar`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error(`Error al enviar la respuesta de la encuesta ${id}`);
+        } catch (err) {
+            console.error(err);
+            alert(`Error al enviar la respuesta de la encuesta ${id}`);
+        }
+    }
+
+    alert("Todas las respuestas se han enviado correctamente.");
+    respuestasSeleccionadas = {};
+
+    window.location.href = "timeline.html";
+}
+
+document.getElementById('btnEnviarRespuestas').addEventListener('click', enviarRespuestas);
+window.addEventListener('DOMContentLoaded', cargarEncuestas);
+</script>
+</body>
+</html>

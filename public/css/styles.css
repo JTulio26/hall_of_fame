@@ -1,0 +1,54 @@
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #06141b;
+}
+header {
+    background-color: #ccd0cf;
+    height: 80px;
+    position: relative;
+}
+/* Logo */
+.logo img { height: 60px; }
+/* Usuario centrado */
+.user-icon {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+.user-icon img { height: 60px; width: 60px; border-radius: 50%; object-fit: cover; }
+.user-icon span { margin-left: 8px; font-weight: bold; color:#000; }
+/* Selector de idioma */
+.language-select .custom-select {
+    cursor:pointer; display:flex; align-items:center; background:#fff;
+    border-radius:50px; padding:5px 12px; min-width:90px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.2);
+}
+.custom-select .selected, .custom-select .option { display:flex; align-items:center; }
+.custom-select img { width:30px; height:30px; border-radius:50%; object-fit:cover; margin-right:6px; }
+.custom-select span { font-size:14px; color: #000; font-weight:bold; }
+
+.custom-select .options { display:none; position:absolute; top:55px; right:0; background:#fff; border:1px solid #999; border-radius:10px; overflow:hidden; z-index:10; min-width:100%; box-shadow:0 3px 6px rgba(0,0,0,0.2); }
+.custom-select.active .options { display:block; }
+.custom-select .option { padding:5px 10px; cursor:pointer; }
+@media (max-width:600px) {
+    header { height:70px; }
+    .logo img { height:55px; }
+    .user-icon img { height:50px; width:50px; }
+    .custom-select { min-width:75px; padding:4px 10px; }
+    .custom-select img { width:26px; height:26px; }
+    .custom-select span { font-size:13px; }
+}
+
+
+
+
+
+
+
+
+
+

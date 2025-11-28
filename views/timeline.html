@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Línea del Tiempo</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="../public/css/styles.css" rel="stylesheet">
+
+<style>
+    body, html {
+        height: 100%;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        background-color: #0b0b0b;
+        color: #000000;
+    }
+
+    header {
+        margin-bottom: -150px;
+    }
+
+    main {
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: start;
+        padding: 5rem;
+    }
+
+    footer {
+        flex-shrink: 0;
+    }
+
+    .carousel {
+        width: 100%;
+        max-width: 700px;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(255, 193, 7, 0.4);
+        background-color: #072f87;
+        padding: 3px;
+    }
+
+    .carousel-item img {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        border-radius: 15px;
+        border: 3px solid #0b07ff;
+        box-shadow: 0 0 15px rgba(255, 193, 7, 0.4);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .carousel-item img:hover {
+        transform: scale(1.03);
+        box-shadow: 0 0 25px rgba(255, 193, 7, 0.6);
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, #072f87, #0b0b0b);
+        border: 3px solid #ffc107;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        max-width: 700px;
+        margin-top: 1.5rem;
+        box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .info-box:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 35px rgba(255, 193, 7, 0.5);
+    }
+
+    .info-box h4 {
+        color: #ffc107;
+        font-weight: bold;
+    }
+
+    .info-box p#timelineDate {
+        color: #00bfff;
+        font-weight: bold;
+    }
+
+    .info-box p#timelineDescription {
+        color: #ffffff;
+    }
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        background-color: #ffc107;
+        border-radius: 50%;
+    }
+
+    .audio-player {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    audio {
+        width: 250px;
+        border: 2px solid #ffc107;
+        border-radius: 10px;
+        background-color: #ffffff;
+        box-shadow: 0 0 10px rgba(255, 193, 7, 0.4);
+    }
+
+    /* =========================
+       BOTÓN FLOTANTE DE BÚSQUEDA
+       ========================= */
+    #searchButton {
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        background-color: #ffc107;
+        border: none;
+        color: #000;
+        padding: 12px 15px;
+        font-size: 22px;
+        border-radius: 50%;
+        box-shadow: 0 0 15px rgba(255, 193, 7, 0.7);
+        cursor: pointer;
+        z-index: 9999;
+    }
+
+    #searchResults li {
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<main class="container my-3 text-center">
+
+    <div id="timelineCarousel" class="carousel slide" data-bs-interval="false">
+        <div class="carousel-inner" id="carouselItems">
+            <div class="carousel-item active">
+                <img src="../public/img/loading.jpg" class="d-block w-100" alt="Cargando...">
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#timelineCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#timelineCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+
+    <div class="info-box mt-3">
+        <h4 id="timelineTitleText">Título</h4>
+        <p id="timelineDate">Fecha</p>
+        <p id="timelineDescription">Descripción del evento...</p>
+
+        <div class="audio-player">
+            <audio id="timelineAudio" controls>
+                <source src="" type="audio/mp3">
+                Tu navegador no soporta el audio.
+            </audio>
+        </div>
+    </div>
+</main>
+
+<footer id="footerContainer"></footer>
+
+<!-- ===========================
+     BOTÓN FLOTANTE DE BÚSQUEDA
+     =========================== -->
+<button id="searchButton" data-bs-toggle="modal" data-bs-target="#searchModal">
+    🔍
+</button>
+
+<!-- ===========================
+     MODAL DE BÚSQUEDA
+     =========================== -->
+<div class="modal fade" id="searchModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:#0b0b0b; border:2px solid #ffc107;">
+      <div class="modal-header" style="border-bottom:1px solid #ffc107;">
+        <h5 class="modal-title" style="color:#ffc107;">Buscar Exhibición</h5>
+        <button type="button" class="btn-close bg-light" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input id="searchExhibit" class="form-control" placeholder="Escribe el título...">
+        <ul id="searchResults" class="list-group mt-3"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/config.js"></script>
+<script src="../public/js/main.js"></script>
+
+<script>
+    fetch('../fragments/footer.html')
+        .then(response => response.text())
+        .then(data => document.getElementById('footerContainer').innerHTML = data)
+        .catch(err => console.error('Error al cargar el footer:', err));
+
+    const timelineTranslations = {
+        es: { timelineTitle: "Línea del Tiempo" },
+        en: { timelineTitle: "Timeline" }
+    };
+
+    function getLanguage() {
+        return localStorage.getItem("selectedLang") || "es";
+    }
+
+    function applyTimelineTranslations(lang) {
+        const dict = timelineTranslations[lang] || timelineTranslations.es;
+        document.querySelectorAll("[data-translate]").forEach(el => {
+            const key = el.getAttribute("data-translate");
+            if (dict[key]) el.textContent = dict[key];
+        });
+    }
+
+    let timelineData = []; // Para búsqueda
+
+    async function loadTimeline() {
+        const lang = getLanguage();
+        const isSpanish = lang === 'es';
+        applyTimelineTranslations(lang);
+
+        try {
+            const response = await fetch(`${API_BASE}/api/Timeline`);
+            if (!response.ok) throw new Error("Error al obtener datos");
+
+            const data = await response.json();
+            timelineData = data; // Guardar para búsqueda
+
+            const carousel = document.getElementById("carouselItems");
+            carousel.innerHTML = "";
+
+            if (data.length === 0) {
+                carousel.innerHTML = `<div class="carousel-item active"><img src="../public/img/no-data.jpg" class="d-block w-100" alt="No data"></div>`;
+                return;
+            }
+
+            data.forEach((item, index) => {
+                const imagen = item.imag_timeline ? `${API_BASE}${item.imag_timeline}` : "../public/img/no-image.jpg";
+                const titulo = isSpanish ? item.titu_es_timeline : item.titu_en_timeline;
+                const texto = isSpanish ? item.text_es_timeline : item.text_en_timeline;
+                const audio = item.audi_es_timeline ? `${API_BASE}${isSpanish ? item.audi_es_timeline : item.audi_en_timeline}` : "";
+
+                const div = document.createElement("div");
+                div.className = `carousel-item ${index === 0 ? "active" : ""}`;
+
+                const img = document.createElement("img");
+                img.src = imagen;
+                img.className = "d-block w-100";
+                img.alt = titulo;
+
+                img.dataset.title = titulo;
+                img.dataset.text = texto;
+                img.dataset.audio = audio;
+                img.dataset.date = new Date(item.fecha_timeline).toLocaleDateString();
+
+                div.appendChild(img);
+                carousel.appendChild(div);
+            });
+
+            updateInfoBox();
+
+            setTimeout(() => {
+                restoreCarouselPosition();
+            }, 200);
+
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function updateInfoBox() {
+        const activeImg = document.querySelector(".carousel-item.active img");
+        if (!activeImg) return;
+        document.getElementById("timelineTitleText").textContent = activeImg.dataset.title || "";
+        document.getElementById("timelineDescription").textContent = activeImg.dataset.text || "";
+        document.getElementById("timelineDate").textContent = activeImg.dataset.date || "";
+        const audioPlayer = document.getElementById("timelineAudio");
+        audioPlayer.src = activeImg.dataset.audio || "";
+        audioPlayer.load();
+    }
+
+    function restoreCarouselPosition() {
+        const savedIndex = localStorage.getItem("timeline_last_index");
+        if (savedIndex !== null) {
+            const instance = bootstrap.Carousel.getInstance(document.getElementById("timelineCarousel"));
+            if (instance) {
+                instance.to(parseInt(savedIndex));
+                updateInfoBox();
+            }
+        }
+    }
+
+    /* ===============================
+       BÚSQUEDA DE EXHIBICIONES
+       =============================== */
+    function goToTimelineIndex(index) {
+        const carousel = bootstrap.Carousel.getInstance(document.getElementById("timelineCarousel"));
+        carousel.to(index);
+        updateInfoBox();
+        localStorage.setItem("timeline_last_index", index);
+    }
+
+    function searchExhibits(query) {
+        const lang = getLanguage();
+        const isSpanish = lang === "es";
+
+        return timelineData
+            .map((item, idx) => ({
+                index: idx,
+                title: isSpanish ? item.titu_es_timeline : item.titu_en_timeline
+            }))
+            .filter(x => x.title.toLowerCase().includes(query.toLowerCase()));
+    }
+
+    document.getElementById("searchExhibit").addEventListener("input", e => {
+        const q = e.target.value.trim();
+        const results = searchExhibits(q);
+
+        const list = document.getElementById("searchResults");
+        list.innerHTML = "";
+
+        results.forEach(r => {
+            const li = document.createElement("li");
+            li.className = "list-group-item";
+            li.textContent = r.title;
+            li.onclick = () => {
+                goToTimelineIndex(r.index);
+                const modal = bootstrap.Modal.getInstance(document.getElementById("searchModal"));
+                modal.hide();
+            };
+            list.appendChild(li);
+        });
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        new bootstrap.Carousel(document.getElementById("timelineCarousel"), {
+            interval: false,
+            ride: false,
+            wrap: false
+        });
+
+        loadTimeline();
+        applyTimelineTranslations(getLanguage());
+
+        const carousel = document.getElementById('timelineCarousel');
+        if (carousel) {
+            carousel.addEventListener('slid.bs.carousel', () => {
+                const instance = bootstrap.Carousel.getInstance(carousel);
+                const index = instance._getItemIndex(
+                    document.querySelector("#timelineCarousel .carousel-item.active")
+                );
+                localStorage.setItem("timeline_last_index", index);
+                updateInfoBox();
+            });
+        }
+
+        document.addEventListener("languageChanged", () => {
+            const lang = getLanguage();
+            applyTimelineTranslations(lang);
+            loadTimeline();
+        });
+    });
+</script>
+
+</body>
+</html>

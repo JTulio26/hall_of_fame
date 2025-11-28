@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timeline Admin</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="../public/css/stylesadm.css">
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background-color: #121212;
+        color: #fff;
+        font-family: Arial, sans-serif;
+    }
+
+    /* Contenedor principal entre header y footer */
+    #contentContainer {
+        position: absolute;
+        top: 80px; /* altura aproximada del header */
+        bottom: 120px; /* altura del footer + espacio para botón añadir */
+        left: 0;
+        right: 0;
+        overflow-y: auto;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    /* Tarjetas estilo timeline */
+    .timeline-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        margin-bottom: 20px;
+        background: linear-gradient(145deg, #0b0b0b, #1e3a8a);
+        border-left: 5px solid #ffc107;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        transition: transform 0.2s, box-shadow 0.3s;
+    }
+
+    .timeline-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    }
+
+    .timeline-text {
+        max-width: 70%;
+    }
+
+    .timeline-text h5 {
+        margin-bottom: 10px;
+        color: #ffc107;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+
+    .timeline-text p {
+        margin-bottom: 5px;
+        color: #f0f0f0;
+    }
+
+    .timeline-text .fecha {
+        font-size: 0.9rem;
+        color: #a0a0a0;
+    }
+
+    .timeline-image img {
+        max-width: 120px;
+        border-radius: 5px;
+        border: 2px solid #ffc107;
+    }
+
+    /* Botones dentro de la card */
+    .timeline-buttons {
+        margin-top: 10px;
+    }
+
+    .timeline-buttons button {
+        margin-right: 10px;
+    }
+
+    /* Botón fijo Añadir exhibición */
+    #addExhibitionBtn {
+        position: fixed;
+        bottom: 90px; /* justo arriba del footer */
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 999;
+        background-color: #ffc107;
+        border: none;
+        color: #0b0b0b;
+        padding: 12px 25px;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        transition: transform 0.2s, box-shadow 0.3s;
+    }
+
+    #addExhibitionBtn:hover {
+        transform: translateX(-50%) scale(1.05);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    }
+
+    /* Scrollbar estilizado */
+    #contentContainer::-webkit-scrollbar {
+        width: 8px;
+    }
+    #contentContainer::-webkit-scrollbar-thumb {
+        background-color: #1e3a8a;
+        border-radius: 4px;
+    }
+    #contentContainer::-webkit-scrollbar-thumb:hover {
+        background-color: #ffc107;
+    }
+    
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="headerContainer"></div>
+
+<!-- Contenido -->
+<div id="contentContainer" class="container">
+    <!-- Cards del timeline se insertarán aquí -->
+</div>
+
+<!-- Botón añadir exhibición -->
+<a href="nueva_exhibicion.html">
+  <button id="addExhibitionBtn">Añadir exhibición</button>
+</a>
+
+<!-- Footer -->
+<div id="footerContainer"></div>
+
+<script src="../public/js/config.js"></script>
+<script>
+    // Cargar Header
+    fetch('../fragments/headeradm.html')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('headerContainer').innerHTML = html;
+            const script = document.createElement('script');
+            script.src = '../public/js/mainadm.js';
+            document.body.appendChild(script);
+        });
+
+    // Cargar Footer
+    fetch('../fragments/footeradm.html')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('footerContainer').innerHTML = html;
+        });
+
+    fetch(`${API_BASE}/api/Timeline`)
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('contentContainer');
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'timeline-card';
+
+                card.innerHTML = `
+                    <div class="timeline-text">
+                        <h5>${item.titu_es_timeline}</h5>
+                        <p>${item.text_es_timeline}</p>
+                        <p class="fecha">${new Date(item.fecha_timeline).toLocaleDateString()}</p>
+                        <div class="timeline-buttons">
+                            <button class="btn btn-warning btn-sm">Editar</button>
+                            <button class="btn btn-danger btn-sm">Eliminar</button>
+                        </div>
+                    </div>
+                    <div class="timeline-image">
+                        <img src="${API_BASE}${item.imag_timeline}">
+                    </div>
+                `;
+
+                container.appendChild(card);
+
+                // --- Botón eliminar ---
+                const btnEliminar = card.querySelector('.btn-danger');
+                btnEliminar.addEventListener('click', () => {
+                    if (!confirm(`¿Deseas eliminar la exhibición "${item.titu_es_timeline}"?`)) return;
+
+                    const sesion = localStorage.getItem('dtSession');
+                    if (!sesion) {
+                        alert('⚠️ No hay sesión iniciada.');
+                        return;
+                    }
+
+                    const parsed = JSON.parse(sesion);
+                    const idDt = parsed.id_dt;
+
+                    fetch(`${API_BASE}/api/Exhibicion/eliminar`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            IdTimeline: item.id_timeline,
+                            IdDt: idDt
+                        })
+                    })
+                    .then(res => {
+                        if (!res.ok) throw new Error(`Error al eliminar (status ${res.status})`);
+                        return res.json();
+                    })
+                    .then(() => {
+                        card.remove();
+                        alert('✅ Exhibición eliminada correctamente.');
+                    })
+                    .catch(err => alert('❌ Error al eliminar: ' + err.message));
+                });
+
+                // --- Botón editar ---
+                const btnEditar = card.querySelector('.btn-warning');
+                btnEditar.addEventListener('click', () => {
+                    localStorage.setItem('idTimelineSeleccionado', item.id_timeline);
+                    window.location.href = '../private/edit.html';
+                });
+            });
+        })
+        .catch(err => console.error("Error al cargar timeline:", err));
+
+    // Verificar sesión
+    const sesion = localStorage.getItem('dtSession');
+    if (!sesion) {
+        window.location.href = '../private/admin.html';
+    }
+</script>
+
+</body>
+</html>
